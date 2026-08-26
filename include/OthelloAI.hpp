@@ -10,7 +10,26 @@ namespace othello {
 // It depends on the board engine but does not manipulate the board directly in the UI layer.
 class OthelloAI {
 public:
-    OthelloAI(Player player, int explorationDepth = 6);
+    struct HeuristicWeights {
+        constexpr HeuristicWeights(float cornerControl = 3.0f,
+                                   float potentialCorners = 1.0f,
+                                   float stability = 2.5f,
+                                   float mobility = 2.0f,
+                                   float coinParity = 1.0f)
+            : cornerControl(cornerControl),
+              potentialCorners(potentialCorners),
+              stability(stability),
+              mobility(mobility),
+              coinParity(coinParity) {}
+
+        float cornerControl;
+        float potentialCorners;
+        float stability;
+        float mobility;
+        float coinParity;
+    };
+
+    OthelloAI(Player player, int explorationDepth = 6, HeuristicWeights weights = HeuristicWeights{});
 
     // Main public entry point.
     Move chooseMove(const OthelloBoard& board);
@@ -23,6 +42,8 @@ public:
 
     // Optional statistics for debugging.
     unsigned long long getVisitedNodesCount() const;
+
+    void setHeuristicWeights(const HeuristicWeights& weights);
 
 private:
     // Define constants for positive and negative infinity to use in Minimax Algorithm.
@@ -82,11 +103,11 @@ private:
     ) const;
 
     // Heuristic's Weights
-    float weightOfCornerControl_    = 3.0f;
-    float weightOfPotentialCorners_ = 1.0f;
-    float weightOfStability_        = 2.5f;
-    float weightOfMobility_         = 2.0f;
-    float weightOfCoinParity_       = 1.0f;
+    float weightOfCornerControl_;
+    float weightOfPotentialCorners_;
+    float weightOfStability_;
+    float weightOfMobility_;
+    float weightOfCoinParity_;
     
 };
 

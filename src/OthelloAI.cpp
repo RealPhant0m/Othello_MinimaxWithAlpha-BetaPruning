@@ -4,9 +4,18 @@
 
 namespace othello {
 
-OthelloAI::OthelloAI(Player player, int explorationDepth) {
+OthelloAI::OthelloAI(Player player, int explorationDepth, HeuristicWeights weights) {
     player_ = player;
+    setHeuristicWeights(weights);
     setExplorationDepth(explorationDepth);
+}
+
+void OthelloAI::setHeuristicWeights(const HeuristicWeights& weights) {
+    weightOfCornerControl_ = weights.cornerControl;
+    weightOfPotentialCorners_ = weights.potentialCorners;
+    weightOfStability_ = weights.stability;
+    weightOfMobility_ = weights.mobility;
+    weightOfCoinParity_ = weights.coinParity;
 }
 
 void OthelloAI::setExplorationDepth(int depth) {
