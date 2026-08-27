@@ -2,6 +2,34 @@
     "version": "2.0.0",
     "tasks": [
         {
+            "label": "build Othello CLI",
+            "type": "shell",
+            "command": "g++",
+            "args": [
+                "-std=c++17",
+                "-O2",
+                "-pthread",
+                "-I${workspaceFolder}/include",
+                "${workspaceFolder}/src/BoardUtils.cpp",
+                "${workspaceFolder}/src/ConsoleGame.cpp",
+                "${workspaceFolder}/src/OthelloAI.cpp",
+                "${workspaceFolder}/src/OthelloBoard.cpp",
+                "${workspaceFolder}/tools/console_game.cpp",
+                "-o",
+                "${workspaceFolder}/tools/console_game.exe"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            }
+        },
+        {
             "label": "build OthelloBoard test",
             "type": "shell",
             "command": "C:\\msys64\\ucrt64\\bin\\g++.exe",
