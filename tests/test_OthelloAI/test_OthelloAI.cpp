@@ -180,6 +180,33 @@ void testEvaluateinitialBoard() {
     assert(score >= -100.0f && score <= 100.0f);
 }
 
+void testTerminalEvaluationUsesDynamicBound() {
+    OthelloAI::HeuristicWeights largeWeights(
+        1.0e30f, 2.0e30f, 3.0e30f, 4.0e30f, 5.0e30f);
+    OthelloAI ai(Player::Black, 1, largeWeights);
+    std::vector<Move> noMoves;
+
+    auto blackWin = boardFromRows({
+        "22222222", "22222222", "22222222", "22222222",
+        "22222222", "22222222", "22222222", "22222222"
+    });
+    auto whiteWin = boardFromRows({
+        "11111111", "11111111", "11111111", "11111111",
+        "11111111", "11111111", "11111111", "11111111"
+    });
+
+    const float blackWinScore = ai.minimaxUsingAlphaBetaPruning(
+        blackWin, Player::Black, 4, ai.NEGATIVE_INFINITY, ai.POSITIVE_INFINITY, true);
+    const float whiteWinScore = ai.minimaxUsingAlphaBetaPruning(
+        whiteWin, Player::Black, 4, ai.NEGATIVE_INFINITY, ai.POSITIVE_INFINITY, true);
+
+    assert(std::isfinite(blackWinScore));
+    assert(std::isfinite(whiteWinScore));
+    assert(blackWinScore > 100.0f * largeWeights.coinParity);
+    assert(whiteWinScore < -100.0f * largeWeights.coinParity);
+    assert(blackWinScore == -whiteWinScore);
+}
+
 void testChooseMoveAndVisitedNodeCount() {
     OthelloAI ai(Player::Black, 1);
     auto board = boardFromRows({
@@ -226,6 +253,7 @@ int main() {
     testDiscStability();
     testMobilityAndCoinParity();
     testEvaluateinitialBoard();
+    testTerminalEvaluationUsesDynamicBound();
     testChooseMoveAndVisitedNodeCount();
 
     std::cout << "All OthelloAI tests passed.\n";

@@ -1,6 +1,7 @@
 #include "OthelloAI.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 namespace othello {
 
@@ -37,6 +38,22 @@ float OthelloAI::evaluate(const OthelloBoard& board, Player player, std::vector<
             ((weightOfStability_        != 0 ) ? (weightOfStability_        * calculateStability(board, player))                       : (0)) +
             ((weightOfMobility_         != 0 ) ? (weightOfMobility_         * calculateMobility(playerValidMoves, opponentValidMoves)) : (0)) +
             ((weightOfCoinParity_       != 0 ) ? (weightOfCoinParity_       * calculateCoinParity(board, player))                      : (0)));
+}
+
+float OthelloAI::calculateTerminalScore() const {
+    const long double weightMagnitude =
+        std::fabs(static_cast<long double>(weightOfCornerControl_)) +
+        std::fabs(static_cast<long double>(weightOfPotentialCorners_)) +
+        std::fabs(static_cast<long double>(weightOfStability_)) +
+        std::fabs(static_cast<long double>(weightOfMobility_)) +
+        std::fabs(static_cast<long double>(weightOfCoinParity_));
+    const long double heuristicBound = 100.0L * weightMagnitude;
+    const long double maximumSafeScore =
+        static_cast<long double>(std::numeric_limits<float>::max()) / 2.0L;
+
+    if (!std::isfinite(heuristicBound) || heuristicBound >= maximumSafeScore)
+        return std::numeric_limits<float>::max() / 2.0f;
+    return static_cast<float>(heuristicBound + 1.0L);
 }
 
 inline float OthelloAI::calculateCornerControl(const OthelloBoard& board, Player player) const {
@@ -509,17 +526,20 @@ float OthelloAI::minimaxUsingAlphaBetaPruning(
     std::vector<Move> playerValidMoves = board.getValidMoves(player);
     std::vector<Move> opponentValidMoves = board.getValidMoves(OthelloBoard::getOpponent(player));
 
-    // when depth limit reached and game is not over, returns the total evaluation of the board.
-    if (depth <= 0 && !board.isGameOver(playerValidMoves, opponentValidMoves))
-        return evaluate(board, player, playerValidMoves, opponentValidMoves);
+    // Terminal positions must dominate every non-terminal heuristic score.
+    if (board.isGameOver(playerValidMoves, opponentValidMoves)) {
+        const float terminalScore = calculateTerminalScore();
+        const float finalParity = calculateCoinParity(board, player);
+        if (finalParity > 0.0f)
+            return terminalScore;
+        if (finalParity < 0.0f)
+            return -terminalScore;
+        return 0.0f;
+    }
 
-    // when game is over, this means Leaf node reached, and the function returns the coin parity evaluation of the board
-    else if (board.isGameOver(playerValidMoves, opponentValidMoves))
-        return ((weightOfCoinParity_       +
-                 weightOfCornerControl_    +
-                 weightOfMobility_         +
-                 weightOfPotentialCorners_ +
-                 weightOfStability_) * calculateCoinParity(board, player));
+    // At the depth limit, evaluate only positions that are not terminal.
+    if (depth <= 0)
+        return evaluate(board, player, playerValidMoves, opponentValidMoves);
     
     if (playerValidMoves.empty() && isMaximizingPlayerTurn)
         isMaximizingPlayerTurn = false;

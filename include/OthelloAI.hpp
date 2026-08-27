@@ -71,6 +71,7 @@ private:
 
     // Evaluation Function
     float evaluate(const OthelloBoard& board, Player player, std::vector<Move>& playerValidMoves, std::vector<Move>& opponentValidMoves) const;
+    float calculateTerminalScore() const;
 
     // Heuristic Functions
     inline float calculateCornerControl(const OthelloBoard& board, Player player) const;
