@@ -530,11 +530,13 @@ float OthelloAI::minimaxUsingAlphaBetaPruning(
     if (board.isGameOver(playerValidMoves, opponentValidMoves)) {
         const float terminalScore = calculateTerminalScore();
         const float finalParity = calculateCoinParity(board, player);
+        
         if (finalParity > 0.0f)
-            return terminalScore;
+            return terminalScore + finalParity;  // player win
         if (finalParity < 0.0f)
-            return -terminalScore;
-        return 0.0f;
+            return -terminalScore + finalParity; // player loses
+
+        return 0.0f;                             // draw
     }
 
     // At the depth limit, evaluate only positions that are not terminal.
