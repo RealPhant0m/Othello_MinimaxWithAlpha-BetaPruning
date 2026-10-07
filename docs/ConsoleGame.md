@@ -3,7 +3,7 @@
 The command-line game is a separate application layer over the existing board
 and AI classes. The board engine remains responsible for legal moves and move
 application. `OthelloAI` remains responsible for choosing AI moves. The CLI
-controller in `src/ConsoleGame.cpp` coordinates turns and presentation.
+controller in `ConsoleGame/ConsoleGame.cpp` coordinates turns and presentation.
 
 At the beginning of each game, the human chooses Black or White. The AI takes
 the other color. Othello always gives Black the first turn, so the AI makes the
@@ -14,7 +14,7 @@ opening move when the human chooses White.
 Run this command from the repository root:
 
 ```powershell
-g++ -std=c++17 -O2 -pthread -Iinclude src/ConsoleGame.cpp src/OthelloAI.cpp src/OthelloBoard.cpp tools/console_game.cpp -o tools/console_game.exe
+g++ -std=c++17 -O2 -pthread -Iinclude -IConsoleGame ConsoleGame/ConsoleGame.cpp src/OthelloAI.cpp src/OthelloBoard.cpp ConsoleGame/console_game.cpp -o ConsoleGame/console_game.exe
 ```
 
 The `-pthread` option enables the C++ thread support used by the project build
@@ -29,13 +29,13 @@ source and output paths.
 From the repository root:
 
 ```powershell
-.\tools\console_game.exe
+.\ConsoleGame\console_game.exe
 ```
 
 An optional argument selects the AI minimax depth:
 
 ```powershell
-.\tools\console_game.exe 6
+.\ConsoleGame\console_game.exe 6
 ```
 
 The accepted depth range is `0` through `11`. Larger depths can require much
@@ -170,10 +170,10 @@ ConsoleGame
 `Move` returned by the engine. This keeps the CLI presentation and interaction
 logic independent from the rules implementation.
 
-The executable entry point is `tools/console_game.cpp`. It parses the optional
-search-depth argument, creates a `ConsoleGame`, and passes standard input and
-output to it. This makes the controller easy to test with redirected or scripted
-streams without changing the production board or AI APIs.
+The executable entry point is `ConsoleGame/console_game.cpp`. It parses the
+optional search-depth argument, creates a `ConsoleGame`, and passes standard
+input and output to it. This makes the controller easy to test with redirected
+or scripted streams without changing the production board or AI APIs.
 
 ## Troubleshooting
 

@@ -10,13 +10,14 @@
                 "-O2",
                 "-pthread",
                 "-I${workspaceFolder}/include",
+                "-I${workspaceFolder}/ConsoleGame",
                 "${workspaceFolder}/src/BoardUtils.cpp",
-                "${workspaceFolder}/src/ConsoleGame.cpp",
+                "${workspaceFolder}/ConsoleGame/ConsoleGame.cpp",
                 "${workspaceFolder}/src/OthelloAI.cpp",
                 "${workspaceFolder}/src/OthelloBoard.cpp",
-                "${workspaceFolder}/tools/console_game.cpp",
+                "${workspaceFolder}/ConsoleGame/console_game.cpp",
                 "-o",
-                "${workspaceFolder}/tools/console_game.exe"
+                "${workspaceFolder}/ConsoleGame/console_game.exe"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
